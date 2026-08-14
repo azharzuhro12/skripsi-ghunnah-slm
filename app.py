@@ -46,7 +46,6 @@ METADATA_FILES = [APP_DIR / "data/metadata.csv",]
 # UI DASAR
 st.set_page_config(
     page_title="Ghunnah",
-    page_icon="🎙️",
     layout="centered",
 )
 
