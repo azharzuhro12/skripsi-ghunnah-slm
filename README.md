@@ -1,8 +1,4 @@
-# GhunnahSense — Streamlit dari notebook (13)
-
-Paket ini dibuat mengikuti parameter inference pada
-`skripsi-cnn-slm-eval-fixed (13).ipynb`.
-
+# Ghunnah
 ## Konfigurasi CNN yang dipakai
 
 - Sample rate: 16 kHz
@@ -36,7 +32,6 @@ Aplikasi juga mendukung nama:
 ```text
 best_cnn.h5
 best_cnn.keras
-best_cnn.weights.h5
 ```
 
 Untuk `.h5`, aplikasi mencoba memuat sebagai full Keras model terlebih
