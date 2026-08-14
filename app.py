@@ -500,7 +500,7 @@ def run_analysis(
 st.markdown(
     """
     <div class="hero">
-        <h1>🎙️ Ghunnah</h1>
+        <h1>Ghunnah</h1>
     </div>
     """,
     unsafe_allow_html=True,
