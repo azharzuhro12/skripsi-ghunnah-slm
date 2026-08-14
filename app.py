@@ -39,9 +39,9 @@ MIN_ACTIVE_RATIO = 0.025
 
 QWEN_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
-MODEL_FILES = [APP_DIR / "best_cnn.keras"]
+MODEL_FILES = [APP_DIR / "model/best_cnn.keras"]
 
-METADATA_FILES = [APP_DIR / "metadata.csv",]
+METADATA_FILES = [APP_DIR / "data/metadata.csv",]
 
 # UI DASAR
 st.set_page_config(
