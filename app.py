@@ -56,6 +56,10 @@ st.set_page_config(
     layout="centered",
 )
 
+
+# ============================================================
+# STYLE
+# ============================================================
 st.markdown(
     """
     <style>
@@ -66,6 +70,7 @@ st.markdown(
         .stApp {
             background: #eff6ff;
         }
+
 
         /* ====================================================
            HERO / HEADER
@@ -92,6 +97,7 @@ st.markdown(
             opacity: 0.95;
         }
 
+
         /* ====================================================
            FEEDBACK CARD
            ==================================================== */
@@ -104,6 +110,7 @@ st.markdown(
             line-height: 1.6;
         }
 
+
     </style>
     """,
     unsafe_allow_html=True,
@@ -113,21 +120,40 @@ st.markdown(
 # ============================================================
 # SECRET
 # ============================================================
-def get_secret(name: str, default: str = "") -> str:
+def get_secret(
+    name: str,
+    default: str = ""
+) -> str:
+
     try:
-        return str(st.secrets[name]).strip()
+        return str(
+            st.secrets[name]
+        ).strip()
+
     except Exception:
-        return str(os.getenv(name, default)).strip()
+        return str(
+            os.getenv(
+                name,
+                default
+            )
+        ).strip()
 
 
-HF_TOKEN = get_secret("HF_TOKEN")
-HF_PROVIDER = get_secret("HF_PROVIDER", "auto") or "auto"
+HF_TOKEN = get_secret(
+    "HF_TOKEN"
+)
+
+HF_PROVIDER = get_secret(
+    "HF_PROVIDER",
+    "auto"
+) or "auto"
 
 
 # ============================================================
 # MODEL CNN
 # ============================================================
 def build_model() -> tf.keras.Model:
+
     inputs = tf.keras.Input(
         shape=INPUT_SHAPE,
         name="logmel_spectrogram",
@@ -135,7 +161,12 @@ def build_model() -> tf.keras.Model:
 
     x = inputs
 
-    for filters in (16, 32, 64):
+    for filters in (
+        16,
+        32,
+        64
+    ):
+
         x = tf.keras.layers.Conv2D(
             filters,
             kernel_size=3,
@@ -143,19 +174,31 @@ def build_model() -> tf.keras.Model:
         )(x)
 
         x = tf.keras.layers.BatchNormalization()(x)
-        x = tf.keras.layers.ReLU()(x)
-        x = tf.keras.layers.MaxPooling2D((2, 1))(x)
 
-    x = tf.keras.layers.SpatialDropout2D(0.15)(x)
+        x = tf.keras.layers.ReLU()(x)
+
+        x = tf.keras.layers.MaxPooling2D(
+            (2, 1)
+        )(x)
+
+    x = tf.keras.layers.SpatialDropout2D(
+        0.15
+    )(x)
+
     x = tf.keras.layers.GlobalAveragePooling2D()(x)
-    x = tf.keras.layers.Dropout(DROPOUT)(x)
+
+    x = tf.keras.layers.Dropout(
+        DROPOUT
+    )(x)
 
     x = tf.keras.layers.Dense(
         32,
         activation="relu"
     )(x)
 
-    x = tf.keras.layers.Dropout(DROPOUT / 2)(x)
+    x = tf.keras.layers.Dropout(
+        DROPOUT / 2
+    )(x)
 
     outputs = tf.keras.layers.Dense(
         1,
@@ -171,6 +214,7 @@ def build_model() -> tf.keras.Model:
 
 
 def find_model_path() -> Path | None:
+
     return next(
         (
             path
@@ -181,28 +225,43 @@ def find_model_path() -> Path | None:
     )
 
 
-@st.cache_resource(show_spinner="Memuat model CNN...")
-def load_model(path_text: str) -> tf.keras.Model:
-    path = Path(path_text)
+@st.cache_resource(
+    show_spinner="Memuat model CNN..."
+)
+def load_model(
+    path_text: str
+) -> tf.keras.Model:
+
+    path = Path(
+        path_text
+    )
 
     try:
+
         model = tf.keras.models.load_model(
             path,
             compile=False,
         )
 
     except Exception:
+
         model = build_model()
-        model.load_weights(path)
+
+        model.load_weights(
+            path
+        )
 
     expected = (
         None,
         N_MELS,
         MAX_FRAMES,
-        1,
+        1
     )
 
-    if tuple(model.input_shape) != expected:
+    if tuple(
+        model.input_shape
+    ) != expected:
+
         raise ValueError(
             f"Input model harus {expected}, "
             f"tetapi diperoleh {model.input_shape}."
@@ -224,7 +283,9 @@ def decode_audio(
 ) -> np.ndarray:
 
     suffix = (
-        Path(filename).suffix.lower()
+        Path(filename)
+        .suffix
+        .lower()
         or ".audio"
     )
 
@@ -233,12 +294,18 @@ def decode_audio(
         delete=False,
     ) as temp:
 
-        temp.write(audio_bytes)
-        temp_path = Path(temp.name)
+        temp.write(
+            audio_bytes
+        )
+
+        temp_path = Path(
+            temp.name
+        )
 
     try:
 
         try:
+
             waveform, _ = librosa.load(
                 temp_path,
                 sr=SR,
@@ -249,7 +316,9 @@ def decode_audio(
 
             segment = (
                 AudioSegment
-                .from_file(temp_path)
+                .from_file(
+                    temp_path
+                )
                 .set_channels(1)
                 .set_frame_rate(SR)
             )
@@ -261,13 +330,17 @@ def decode_audio(
 
             scale = float(
                 1 << (
-                    8 * segment.sample_width - 1
+                    8 * segment.sample_width
+                    - 1
                 )
             )
 
-            waveform = samples / max(
-                scale,
-                1.0
+            waveform = (
+                samples
+                / max(
+                    scale,
+                    1.0
+                )
             )
 
         return np.asarray(
@@ -276,6 +349,7 @@ def decode_audio(
         )
 
     finally:
+
         temp_path.unlink(
             missing_ok=True
         )
@@ -305,7 +379,8 @@ def validate_audio(
         np.sqrt(
             np.mean(
                 waveform ** 2
-            ) + 1e-12
+            )
+            + 1e-12
         )
     )
 
@@ -342,7 +417,8 @@ def validate_audio(
     )
 
     active = (
-        frame_dbfs >= ACTIVE_DBFS
+        frame_dbfs
+        >= ACTIVE_DBFS
     )
 
     active_frames = int(
@@ -396,14 +472,18 @@ def preprocess_audio(
         filename,
     )
 
-    validate_audio(waveform)
+    validate_audio(
+        waveform
+    )
 
     waveform, _ = librosa.effects.trim(
         waveform,
         top_db=TOP_DB,
     )
 
-    validate_audio(waveform)
+    validate_audio(
+        waveform
+    )
 
     mel = librosa.feature.melspectrogram(
         y=waveform,
@@ -420,19 +500,27 @@ def preprocess_audio(
     )
 
     logmel = (
-        logmel - logmel.mean()
+        logmel
+        - logmel.mean()
     ) / (
-        logmel.std() + 1e-8
+        logmel.std()
+        + 1e-8
     )
 
-    if logmel.shape[1] > MAX_FRAMES:
+    if (
+        logmel.shape[1]
+        > MAX_FRAMES
+    ):
 
         logmel = logmel[
             :,
             :MAX_FRAMES
         ]
 
-    elif logmel.shape[1] < MAX_FRAMES:
+    elif (
+        logmel.shape[1]
+        < MAX_FRAMES
+    ):
 
         pad_width = (
             MAX_FRAMES
@@ -452,7 +540,10 @@ def preprocess_audio(
         )
 
     return (
-        logmel[..., np.newaxis]
+        logmel[
+            ...,
+            np.newaxis
+        ]
         .astype(np.float32)
     )
 
@@ -460,7 +551,9 @@ def preprocess_audio(
 # ============================================================
 # FEEDBACK
 # ============================================================
-@st.cache_data(show_spinner=False)
+@st.cache_data(
+    show_spinner=False
+)
 def load_feedback() -> dict[int, list[str]]:
 
     path = next(
@@ -473,6 +566,7 @@ def load_feedback() -> dict[int, list[str]]:
     )
 
     if path is None:
+
         return {
             0: [
                 "Ghunnah sudah terdengar jelas."
@@ -482,7 +576,9 @@ def load_feedback() -> dict[int, list[str]]:
             ],
         }
 
-    df = pd.read_csv(path)
+    df = pd.read_csv(
+        path
+    )
 
     required = {
         "label",
@@ -492,6 +588,7 @@ def load_feedback() -> dict[int, list[str]]:
     if not required.issubset(
         df.columns
     ):
+
         raise ValueError(
             "Metadata harus memiliki kolom "
             "`label` dan `error_explanation`."
@@ -505,7 +602,10 @@ def load_feedback() -> dict[int, list[str]]:
         1: []
     }
 
-    for label in (0, 1):
+    for label in (
+        0,
+        1
+    ):
 
         feedback[label] = (
             df.loc[
@@ -537,16 +637,21 @@ def one_sentence(
     if not text:
         return ""
 
-    for symbol in ".!?":
+    for symbol in (
+        ".",
+        "!",
+        "?"
+    ):
 
         index = text.find(
             symbol
         )
 
         if index >= 0:
-            return (
-                text[:index + 1]
-            )
+
+            return text[
+                :index + 1
+            ]
 
     return (
         text.rstrip(".!?")
@@ -605,11 +710,14 @@ def generate_feedback(
         )
 
         return (
-            one_sentence(generated)
+            one_sentence(
+                generated
+            )
             or base_feedback
         )
 
     except Exception:
+
         return base_feedback
 
 
@@ -654,7 +762,8 @@ def predict(
 
     label = (
         0
-        if probability_correct >= MIN_BENAR
+        if probability_correct
+        >= MIN_BENAR
         else 1
     )
 
@@ -663,6 +772,10 @@ def predict(
         if label == 0
         else "SALAH"
     )
+
+    # Probability tetap digunakan
+    # secara internal untuk menentukan kelas,
+    # tetapi tidak ditampilkan kepada pengguna.
 
     return label, status
 
@@ -729,7 +842,8 @@ def run_analysis(
     except Exception as error:
 
         st.error(
-            f"Audio tidak dapat dianalisis. Detail: {error}"
+            f"Audio tidak dapat dianalisis. "
+            f"Detail: {error}"
         )
 
 
@@ -745,9 +859,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+# ============================================================
+# INFORMASI
+# ============================================================
 st.info(
-    "Silahkan Upload atau Masukkan rekaman bacaan "
-    "Surah Maryam ayat 4, 5, 7, atau 8"
+    "Silahkan upload rekaman bacaan "
+    "Surah Maryam ayat 4, 5, 7, atau 8."
 )
 
 
@@ -757,9 +875,11 @@ st.info(
 model_path = find_model_path()
 
 if model_path is None:
+
     st.error(
         "Model CNN belum ditemukan."
     )
+
     st.stop()
 
 
@@ -781,94 +901,48 @@ except Exception as error:
 
 
 # ============================================================
-# TAB
+# UPLOAD AUDIO
 # ============================================================
-upload_tab, record_tab = st.tabs(
-    [
-        "Upload Audio",
-        "Rekam Suara"
-    ]
+st.subheader(
+    "Upload Audio"
+)
+
+uploaded = st.file_uploader(
+    "Pilih file audio",
+    type=[
+        "wav",
+        "mp3",
+        "m4a",
+        "mp4",
+        "ogg",
+        "flac"
+    ],
 )
 
 
-# ============================================================
-# UPLOAD AUDIO
-# ============================================================
-with upload_tab:
+if uploaded is not None:
 
-    uploaded = st.file_uploader(
-        "Pilih file audio",
-        type=[
-            "wav",
-            "mp3",
-            "m4a",
-            "mp4",
-            "ogg",
-            "flac"
-        ],
+    audio_bytes = (
+        uploaded.getvalue()
     )
 
-    if uploaded is not None:
-
-        audio_bytes = (
-            uploaded.getvalue()
-        )
-
-        st.audio(
-            audio_bytes
-        )
-
-        if st.button(
-            "Analisis File Audio",
-            type="primary",
-            use_container_width=True,
-            key="analyze_upload",
-        ):
-
-            run_analysis(
-                cnn_model,
-                feedback_data,
-                audio_bytes,
-                uploaded.name,
-            )
-
-
-# ============================================================
-# REKAM SUARA
-# ============================================================
-with record_tab:
-
-    recorded = st.audio_input(
-        "Rekam bacaan ghunnah"
+    st.audio(
+        audio_bytes
     )
 
-    if recorded is not None:
+    if st.button(
+        "Analisis File Audio",
+        type="primary",
+        use_container_width=True,
+        key="analyze_upload",
+    ):
 
-        audio_bytes = (
-            recorded.getvalue()
+        run_analysis(
+            cnn_model,
+            feedback_data,
+            audio_bytes,
+            uploaded.name,
         )
-
-        st.audio(
-            audio_bytes
-        )
-
-        if st.button(
-            "Analisis Rekaman",
-            type="primary",
-            use_container_width=True,
-            key="analyze_recording",
-        ):
-
-            run_analysis(
-                cnn_model,
-                feedback_data,
-                audio_bytes,
-                getattr(
-                    recorded,
-                    "name",
-                    "rekaman.wav",
-                ),
-            )
 
 
 # ============================================================
