@@ -507,7 +507,7 @@ st.markdown(
 )
 
 st.info(
-    "Sialahkan Upload atau Masukkan rekaman bacaan Surah Maryam ayat 4, 5, 7, atau 8 "
+    "Silakan upload rekaman bacaan Surah Maryam ayat 4, 5, 7, atau 8."
 )
 
 model_path = find_model_path()
@@ -524,58 +524,27 @@ except Exception as error:
     st.error(str(error))
     st.stop()
 
-upload_tab, record_tab = st.tabs(
-    ["Upload Audio", " Rekam Suara"]
+uploaded = st.file_uploader(
+    "Pilih file audio",
+    type=["wav", "mp3", "m4a", "mp4", "ogg", "flac"],
 )
 
-with upload_tab:
-    uploaded = st.file_uploader(
-        "Pilih file audio",
-        type=["wav", "mp3", "m4a", "mp4", "ogg", "flac"],
-    )
+if uploaded is not None:
+    audio_bytes = uploaded.getvalue()
+    st.audio(audio_bytes)
 
-    if uploaded is not None:
-        audio_bytes = uploaded.getvalue()
-        st.audio(audio_bytes)
-
-        if st.button(
-            "Analisis File Audio",
-            type="primary",
-            use_container_width=True,
-            key="analyze_upload",
-        ):
-            run_analysis(
-                cnn_model,
-                feedback_data,
-                audio_bytes,
-                uploaded.name,
-            )
-
-with record_tab:
-    recorded = st.audio_input(
-        "Rekam bacaan ghunnah"
-    )
-
-    if recorded is not None:
-        audio_bytes = recorded.getvalue()
-        st.audio(audio_bytes)
-
-        if st.button(
-            "Analisis Rekaman",
-            type="primary",
-            use_container_width=True,
-            key="analyze_recording",
-        ):
-            run_analysis(
-                cnn_model,
-                feedback_data,
-                audio_bytes,
-                getattr(
-                    recorded,
-                    "name",
-                    "rekaman.wav",
-                ),
-            )
+    if st.button(
+        "Analisis File Audio",
+        type="primary",
+        use_container_width=True,
+        key="analyze_upload",
+    ):
+        run_analysis(
+            cnn_model,
+            feedback_data,
+            audio_bytes,
+            uploaded.name,
+        )
 
 st.divider()
 st.caption(
