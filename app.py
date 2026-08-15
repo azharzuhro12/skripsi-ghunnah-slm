@@ -455,27 +455,37 @@ def run_analysis(
     filename: str,
 ) -> None:
     try:
-        with st.spinner("CNN sedang menganalisis bacaan ghunnah..."):
+        with st.status(
+            "Sedang memproses bacaan...",
+            expanded=True,
+        ) as process_status:
+            st.write("CNN sedang menganalisis bacaan ghunnah...")
             label, status = predict(
                 model,
                 audio_bytes,
                 filename,
             )
 
-        options = feedbacks.get(label) or [
-            (
-                "Ghunnah sudah terdengar jelas."
-                if label == 0
-                else "Ghunnah perlu diperbaiki agar sesuai kaidah tajwid."
-            )
-        ]
+            options = feedbacks.get(label) or [
+                (
+                    "Ghunnah sudah terdengar jelas."
+                    if label == 0
+                    else "Ghunnah perlu diperbaiki agar sesuai kaidah tajwid."
+                )
+            ]
 
-        base_feedback = random.choice(options)
+            base_feedback = random.choice(options)
 
-        with st.spinner("SLM sedang menyusun umpan balik..."):
+            st.write("SLM sedang menyusun umpan balik...")
             feedback = generate_feedback(
                 status,
                 base_feedback,
+            )
+
+            process_status.update(
+                label="Analisis selesai",
+                state="complete",
+                expanded=False,
             )
 
         st.subheader("Umpan Balik")
