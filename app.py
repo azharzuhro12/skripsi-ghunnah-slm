@@ -50,185 +50,277 @@ METADATA_FILES = [
 
 
 # ============================================================
-# UI DASAR
+# PAGE CONFIG
 # ============================================================
 
 st.set_page_config(
     page_title="Ghunnah",
+    page_icon="🎙️",
     layout="centered",
+    initial_sidebar_state="collapsed",
 )
 
 
 # ============================================================
-# CSS - SIMPLE, PUTIH, FONT HITAM
+# CSS
+# SIMPLE - PUTIH - FONT HITAM
 # ============================================================
 
 st.markdown(
     """
     <style>
 
-        /* ====================================================
-           BACKGROUND UTAMA
-           ==================================================== */
+    /* =====================================================
+       GLOBAL
+       ===================================================== */
 
-        .stApp {
-            background: #ffffff;
-            color: #000000;
-        }
+    html,
+    body,
+    [data-testid="stAppViewContainer"],
+    [data-testid="stApp"],
+    .stApp {
+        background-color: #ffffff !important;
+    }
 
-        .main {
-            background: #ffffff;
-        }
+    .main {
+        background-color: #ffffff !important;
+    }
 
+    [data-testid="stHeader"] {
+        background-color: #ffffff !important;
+    }
 
-        /* ====================================================
-           SEMUA TEKS
-           ==================================================== */
+    [data-testid="stToolbar"] {
+        background-color: #ffffff !important;
+    }
 
-        html,
-        body,
-        [class*="css"] {
-            color: #000000 !important;
-        }
+    /* Semua teks menjadi hitam */
 
-        p,
-        span,
-        label,
-        div {
-            color: #000000;
-        }
+    p,
+    span,
+    label,
+    div,
+    li {
+        color: #000000;
+    }
 
-        h1,
-        h2,
-        h3,
-        h4,
-        h5,
-        h6 {
-            color: #000000 !important;
-        }
-
-
-        /* ====================================================
-           HERO / HEADER
-           ==================================================== */
-
-        .hero {
-            padding: 1.5rem;
-            border-radius: 12px;
-            background: #ffffff;
-            color: #000000;
-            border: 1px solid #dddddd;
-            margin-bottom: 1.25rem;
-        }
-
-        .hero h1 {
-            margin: 0;
-            color: #000000 !important;
-            font-size: 2rem;
-            font-weight: 700;
-        }
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        color: #000000 !important;
+    }
 
 
-        /* ====================================================
-           FEEDBACK CARD
-           ==================================================== */
+    /* =====================================================
+       HEADER / HERO
+       ===================================================== */
 
-        .feedback-card {
-            padding: 1rem 1.1rem;
-            border-radius: 10px;
-            background: #ffffff;
-            color: #000000;
-            border: 1px solid #cccccc;
-            line-height: 1.6;
-            margin-top: 0.5rem;
-        }
+    .hero {
+        padding: 1.5rem;
+        border-radius: 15px;
+        background-color: #ffffff !important;
+        border: 1px solid #d9d9d9;
+        margin-bottom: 1.25rem;
+    }
 
-
-        /* ====================================================
-           FILE UPLOADER
-           ==================================================== */
-
-        [data-testid="stFileUploader"] {
-            background: #ffffff;
-        }
-
-        [data-testid="stFileUploader"] label {
-            color: #000000 !important;
-        }
+    .hero h1 {
+        margin: 0;
+        color: #000000 !important;
+        font-size: 2rem;
+        font-weight: 700;
+    }
 
 
-        /* ====================================================
-           BUTTON
-           ==================================================== */
+    /* =====================================================
+       INFO BOX
+       ===================================================== */
 
-        .stButton > button {
-            color: #000000 !important;
-            background: #ffffff !important;
-            border: 1px solid #000000 !important;
-            border-radius: 8px;
-            font-weight: 600;
-        }
+    [data-testid="stAlert"] {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cccccc !important;
+    }
 
-        .stButton > button:hover {
-            color: #000000 !important;
-            background: #f2f2f2 !important;
-            border: 1px solid #000000 !important;
-        }
+    [data-testid="stAlert"] * {
+        color: #000000 !important;
+    }
 
 
-        /* ====================================================
-           AUDIO PLAYER
-           ==================================================== */
+    /* =====================================================
+       FILE UPLOADER
+       ===================================================== */
 
-        audio {
-            width: 100%;
-        }
+    [data-testid="stFileUploader"] {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+    }
+
+    [data-testid="stFileUploader"] * {
+        color: #000000;
+    }
+
+    [data-testid="stFileUploaderDropzone"] {
+        background-color: #ffffff !important;
+        border: 1px solid #cccccc !important;
+        border-radius: 10px !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] * {
+        color: #000000 !important;
+    }
+
+    [data-testid="stFileUploaderDropzoneInstructions"] {
+        color: #000000 !important;
+    }
+
+    [data-testid="stFileUploaderDropzoneInstructions"] * {
+        color: #000000 !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] span {
+        color: #000000 !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] small {
+        color: #555555 !important;
+    }
+
+    /* Tombol Upload */
+
+    [data-testid="stFileUploaderDropzone"] button {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #999999 !important;
+        border-radius: 7px !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] button:hover {
+        background-color: #f2f2f2 !important;
+        color: #000000 !important;
+        border-color: #000000 !important;
+    }
 
 
-        /* ====================================================
-           INFO / WARNING / ERROR
-           ==================================================== */
+    /* =====================================================
+       UPLOADED FILE
+       ===================================================== */
 
-        [data-testid="stAlert"] {
-            background: #ffffff;
-            color: #000000 !important;
-            border: 1px solid #cccccc;
-        }
+    [data-testid="stFileUploaderFile"] {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #dddddd !important;
+    }
 
-        [data-testid="stAlert"] p {
-            color: #000000 !important;
-        }
-
-
-        /* ====================================================
-           CAPTION
-           ==================================================== */
-
-        [data-testid="stCaptionContainer"] {
-            color: #000000 !important;
-        }
-
-        [data-testid="stCaptionContainer"] p {
-            color: #000000 !important;
-        }
+    [data-testid="stFileUploaderFile"] * {
+        color: #000000 !important;
+    }
 
 
-        /* ====================================================
-           DIVIDER
-           ==================================================== */
+    /* =====================================================
+       AUDIO PLAYER
+       ===================================================== */
 
-        hr {
-            border-color: #dddddd !important;
-        }
+    audio {
+        width: 100%;
+    }
 
 
-        /* ====================================================
-           SPINNER
-           ==================================================== */
+    /* =====================================================
+       BUTTON ANALISIS
+       ===================================================== */
 
-        [data-testid="stSpinner"] {
-            color: #000000 !important;
-        }
+    .stButton > button {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+
+    .stButton > button:hover {
+        background-color: #f2f2f2 !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+    }
+
+    .stButton > button p {
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       FEEDBACK CARD
+       ===================================================== */
+
+    .feedback-card {
+        padding: 1rem 1.1rem;
+        border-radius: 10px;
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #cccccc;
+        line-height: 1.6;
+        margin-top: 0.5rem;
+    }
+
+    .feedback-card * {
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       CAPTION
+       ===================================================== */
+
+    [data-testid="stCaptionContainer"] {
+        color: #000000 !important;
+    }
+
+    [data-testid="stCaptionContainer"] * {
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       DIVIDER
+       ===================================================== */
+
+    hr {
+        border-color: #dddddd !important;
+    }
+
+
+    /* =====================================================
+       SPINNER
+       ===================================================== */
+
+    [data-testid="stSpinner"] {
+        color: #000000 !important;
+    }
+
+    [data-testid="stSpinner"] * {
+        color: #000000 !important;
+    }
+
+
+    /* =====================================================
+       SCROLLBAR
+       ===================================================== */
+
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: #ffffff;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: #cccccc;
+        border-radius: 5px;
+    }
 
     </style>
     """,
@@ -240,15 +332,31 @@ st.markdown(
 # SECRET
 # ============================================================
 
-def get_secret(name: str, default: str = "") -> str:
+def get_secret(
+    name: str,
+    default: str = ""
+) -> str:
+
     try:
-        return str(st.secrets[name]).strip()
+        return str(
+            st.secrets[name]
+        ).strip()
+
     except Exception:
-        return str(os.getenv(name, default)).strip()
+        return str(
+            os.getenv(
+                name,
+                default
+            )
+        ).strip()
 
 
 HF_TOKEN = get_secret("HF_TOKEN")
-HF_PROVIDER = get_secret("HF_PROVIDER", "auto") or "auto"
+
+HF_PROVIDER = get_secret(
+    "HF_PROVIDER",
+    "auto"
+) or "auto"
 
 
 # ============================================================
@@ -280,11 +388,17 @@ def build_model() -> tf.keras.Model:
             (2, 1)
         )(x)
 
-    x = tf.keras.layers.SpatialDropout2D(0.15)(x)
+    x = tf.keras.layers.SpatialDropout2D(
+        0.15
+    )(x)
 
-    x = tf.keras.layers.GlobalAveragePooling2D()(x)
+    x = tf.keras.layers.GlobalAveragePooling2D()(
+        x
+    )
 
-    x = tf.keras.layers.Dropout(DROPOUT)(x)
+    x = tf.keras.layers.Dropout(
+        DROPOUT
+    )(x)
 
     x = tf.keras.layers.Dense(
         32,
@@ -323,7 +437,9 @@ def find_model_path() -> Path | None:
 @st.cache_resource(
     show_spinner="Memuat model CNN..."
 )
-def load_model(path_text: str) -> tf.keras.Model:
+def load_model(
+    path_text: str
+) -> tf.keras.Model:
 
     path = Path(path_text)
 
@@ -347,11 +463,14 @@ def load_model(path_text: str) -> tf.keras.Model:
         1,
     )
 
-    if tuple(model.input_shape) != expected:
+    if tuple(
+        model.input_shape
+    ) != expected:
 
         raise ValueError(
             f"Input model harus {expected}, "
-            f"tetapi diperoleh {model.input_shape}."
+            f"tetapi diperoleh "
+            f"{model.input_shape}."
         )
 
     return model
@@ -362,7 +481,7 @@ def load_model(path_text: str) -> tf.keras.Model:
 # ============================================================
 
 class SilentAudioError(Exception):
-    """Dilempar ketika audio terlalu hening/tidak cukup aktif."""
+    """Audio terlalu hening atau tidak cukup aktif."""
 
 
 def decode_audio(
@@ -382,7 +501,9 @@ def decode_audio(
 
         temp.write(audio_bytes)
 
-        temp_path = Path(temp.name)
+        temp_path = Path(
+            temp.name
+        )
 
     try:
 
@@ -410,13 +531,18 @@ def decode_audio(
 
             scale = float(
                 1 << (
-                    8 * segment.sample_width - 1
+                    8
+                    * segment.sample_width
+                    - 1
                 )
             )
 
-            waveform = samples / max(
-                scale,
-                1.0,
+            waveform = (
+                samples
+                / max(
+                    scale,
+                    1.0
+                )
             )
 
         return np.asarray(
@@ -546,22 +672,30 @@ def preprocess_audio(
         filename,
     )
 
-    validate_audio(waveform)
-
-    waveform, _ = librosa.effects.trim(
-        waveform,
-        top_db=TOP_DB,
+    validate_audio(
+        waveform
     )
 
-    validate_audio(waveform)
+    waveform, _ = (
+        librosa.effects.trim(
+            waveform,
+            top_db=TOP_DB,
+        )
+    )
 
-    mel = librosa.feature.melspectrogram(
-        y=waveform,
-        sr=SR,
-        n_mels=N_MELS,
-        n_fft=N_FFT,
-        hop_length=HOP_LENGTH,
-        power=2.0,
+    validate_audio(
+        waveform
+    )
+
+    mel = (
+        librosa.feature.melspectrogram(
+            y=waveform,
+            sr=SR,
+            n_mels=N_MELS,
+            n_fft=N_FFT,
+            hop_length=HOP_LENGTH,
+            power=2.0,
+        )
     )
 
     logmel = librosa.power_to_db(
@@ -570,19 +704,27 @@ def preprocess_audio(
     )
 
     logmel = (
-        logmel - logmel.mean()
+        logmel
+        - logmel.mean()
     ) / (
-        logmel.std() + 1e-8
+        logmel.std()
+        + 1e-8
     )
 
-    if logmel.shape[1] > MAX_FRAMES:
+    if (
+        logmel.shape[1]
+        > MAX_FRAMES
+    ):
 
         logmel = logmel[
             :,
             :MAX_FRAMES
         ]
 
-    elif logmel.shape[1] < MAX_FRAMES:
+    elif (
+        logmel.shape[1]
+        < MAX_FRAMES
+    ):
 
         pad_width = (
             MAX_FRAMES
@@ -613,7 +755,9 @@ def preprocess_audio(
 # FEEDBACK
 # ============================================================
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(
+    show_spinner=False
+)
 def load_feedback() -> dict[int, list[str]]:
 
     path = next(
@@ -636,7 +780,9 @@ def load_feedback() -> dict[int, list[str]]:
             ],
         }
 
-    df = pd.read_csv(path)
+    df = pd.read_csv(
+        path
+    )
 
     required = {
         "label",
@@ -652,15 +798,15 @@ def load_feedback() -> dict[int, list[str]]:
             "`label` dan `error_explanation`."
         )
 
-    feedback: dict[
-        int,
-        list[str]
-    ] = {
+    feedback = {
         0: [],
         1: []
     }
 
-    for label in (0, 1):
+    for label in (
+        0,
+        1
+    ):
 
         feedback[label] = (
             df.loc[
@@ -692,9 +838,12 @@ def one_sentence(
 
     for symbol in ".!?":
 
-        index = text.find(symbol)
+        index = text.find(
+            symbol
+        )
 
         if index >= 0:
+
             return text[
                 : index + 1
             ]
@@ -756,16 +905,19 @@ def generate_feedback(
         )
 
         return (
-            one_sentence(generated)
+            one_sentence(
+                generated
+            )
             or base_feedback
         )
 
     except Exception:
+
         return base_feedback
 
 
 # ============================================================
-# INFERENCE
+# PREDICTION
 # ============================================================
 
 def predict(
@@ -806,7 +958,8 @@ def predict(
 
     label = (
         0
-        if probability_correct >= MIN_BENAR
+        if probability_correct
+        >= MIN_BENAR
         else 1
     )
 
@@ -820,7 +973,7 @@ def predict(
 
 
 # ============================================================
-# ANALISIS
+# RUN ANALYSIS
 # ============================================================
 
 def run_analysis(
@@ -858,9 +1011,11 @@ def run_analysis(
             "Menyusun umpan balik..."
         ):
 
-            feedback = generate_feedback(
-                status,
-                base_feedback,
+            feedback = (
+                generate_feedback(
+                    status,
+                    base_feedback,
+                )
             )
 
         st.subheader(
@@ -890,7 +1045,7 @@ def run_analysis(
 
 
 # ============================================================
-# APP
+# HEADER
 # ============================================================
 
 st.markdown(
@@ -902,6 +1057,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+# ============================================================
+# INSTRUCTION
+# ============================================================
 
 st.info(
     "Silakan upload rekaman bacaan Surah Maryam ayat 4, 5, 7, atau 8."
@@ -941,7 +1100,7 @@ except Exception as error:
 
 
 # ============================================================
-# UPLOAD AUDIO
+# UPLOAD
 # ============================================================
 
 uploaded = st.file_uploader(
@@ -958,14 +1117,18 @@ uploaded = st.file_uploader(
 
 
 # ============================================================
-# ANALISIS AUDIO
+# PROCESS AUDIO
 # ============================================================
 
 if uploaded is not None:
 
-    audio_bytes = uploaded.getvalue()
+    audio_bytes = (
+        uploaded.getvalue()
+    )
 
-    st.audio(audio_bytes)
+    st.audio(
+        audio_bytes
+    )
 
     if st.button(
         "Analisis File Audio",
