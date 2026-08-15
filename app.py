@@ -41,11 +41,11 @@ MIN_ACTIVE_RATIO = 0.025
 QWEN_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
 MODEL_FILES = [
-    APP_DIR / "model/best_cnn.keras"
+    APP_DIR / "model" / "best_cnn.keras"
 ]
 
 METADATA_FILES = [
-    APP_DIR / "data/metadata.csv"
+    APP_DIR / "data" / "metadata.csv"
 ]
 
 
@@ -62,8 +62,7 @@ st.set_page_config(
 
 
 # ============================================================
-# CSS
-# SIMPLE - PUTIH - FONT HITAM
+# UI / CSS
 # ============================================================
 
 st.markdown(
@@ -71,38 +70,31 @@ st.markdown(
     <style>
 
     /* =====================================================
-       GLOBAL
+       BACKGROUND
        ===================================================== */
 
-    html,
-    body,
-    [data-testid="stAppViewContainer"],
-    [data-testid="stApp"],
     .stApp {
-        background-color: #ffffff !important;
+        background: #f8fafc !important;
     }
 
-    .main {
-        background-color: #ffffff !important;
+    [data-testid="stAppViewContainer"] {
+        background: #f8fafc !important;
     }
 
     [data-testid="stHeader"] {
-        background-color: #ffffff !important;
+        background: transparent !important;
     }
 
-    [data-testid="stToolbar"] {
-        background-color: #ffffff !important;
+    .main .block-container {
+        max-width: 850px;
+        padding-top: 2.5rem;
+        padding-bottom: 3rem;
     }
 
-    /* Semua teks menjadi hitam */
 
-    p,
-    span,
-    label,
-    div,
-    li {
-        color: #000000;
-    }
+    /* =====================================================
+       GENERAL TEXT
+       ===================================================== */
 
     h1,
     h2,
@@ -110,27 +102,40 @@ st.markdown(
     h4,
     h5,
     h6 {
-        color: #000000 !important;
+        color: #111827 !important;
+    }
+
+    p {
+        color: #374151;
     }
 
 
     /* =====================================================
-       HEADER / HERO
+       HEADER CARD
        ===================================================== */
 
     .hero {
-        padding: 1.5rem;
-        border-radius: 15px;
-        background-color: #ffffff !important;
-        border: 1px solid #d9d9d9;
-        margin-bottom: 1.25rem;
+        background: #ffffff;
+        padding: 2rem;
+        border-radius: 18px;
+        border: 1px solid #e5e7eb;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
     }
 
     .hero h1 {
         margin: 0;
-        color: #000000 !important;
-        font-size: 2rem;
+        color: #111827 !important;
+        font-size: 2.2rem;
         font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .hero p {
+        margin-top: 0.5rem;
+        margin-bottom: 0;
+        color: #6b7280 !important;
+        font-size: 0.95rem;
     }
 
 
@@ -139,13 +144,13 @@ st.markdown(
        ===================================================== */
 
     [data-testid="stAlert"] {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        border: 1px solid #cccccc !important;
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 12px !important;
     }
 
-    [data-testid="stAlert"] * {
-        color: #000000 !important;
+    [data-testid="stAlert"] p {
+        color: #374151 !important;
     }
 
 
@@ -154,68 +159,88 @@ st.markdown(
        ===================================================== */
 
     [data-testid="stFileUploader"] {
-        background-color: #ffffff !important;
-        color: #000000 !important;
+        background: transparent !important;
     }
 
-    [data-testid="stFileUploader"] * {
-        color: #000000;
+    [data-testid="stFileUploader"] label {
+        color: #111827 !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
     }
+
+    /*
+       Area upload utama
+    */
 
     [data-testid="stFileUploaderDropzone"] {
-        background-color: #ffffff !important;
-        border: 1px solid #cccccc !important;
-        border-radius: 10px !important;
+        background: #ffffff !important;
+        border: 2px dashed #cbd5e1 !important;
+        border-radius: 14px !important;
+        padding: 1rem !important;
     }
 
-    [data-testid="stFileUploaderDropzone"] * {
-        color: #000000 !important;
-    }
-
-    [data-testid="stFileUploaderDropzoneInstructions"] {
-        color: #000000 !important;
-    }
-
-    [data-testid="stFileUploaderDropzoneInstructions"] * {
-        color: #000000 !important;
-    }
-
-    [data-testid="stFileUploaderDropzone"] span {
-        color: #000000 !important;
-    }
-
-    [data-testid="stFileUploaderDropzone"] small {
-        color: #555555 !important;
-    }
-
-    /* Tombol Upload */
-
-    [data-testid="stFileUploaderDropzone"] button {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        border: 1px solid #999999 !important;
-        border-radius: 7px !important;
-    }
-
-    [data-testid="stFileUploaderDropzone"] button:hover {
-        background-color: #f2f2f2 !important;
-        color: #000000 !important;
-        border-color: #000000 !important;
+    [data-testid="stFileUploaderDropzone"]:hover {
+        background: #fafafa !important;
+        border-color: #7c3aed !important;
     }
 
 
     /* =====================================================
-       UPLOADED FILE
+       TEKS DALAM AREA UPLOAD
+       ===================================================== */
+
+    [data-testid="stFileUploaderDropzoneInstructions"] {
+        color: #111827 !important;
+    }
+
+    [data-testid="stFileUploaderDropzoneInstructions"] * {
+        color: #111827 !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] span {
+        color: #111827 !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] small {
+        color: #6b7280 !important;
+    }
+
+
+    /* =====================================================
+       TOMBOL UPLOAD
+       ===================================================== */
+
+    [data-testid="stFileUploaderDropzone"] button {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] button:hover {
+        background: #f8fafc !important;
+        color: #111827 !important;
+        border-color: #7c3aed !important;
+    }
+
+    [data-testid="stFileUploaderDropzone"] button * {
+        color: #111827 !important;
+    }
+
+
+    /* =====================================================
+       FILE YANG SUDAH DIUPLOAD
        ===================================================== */
 
     [data-testid="stFileUploaderFile"] {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        border: 1px solid #dddddd !important;
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 10px !important;
     }
 
     [data-testid="stFileUploaderFile"] * {
-        color: #000000 !important;
+        color: #111827 !important;
     }
 
 
@@ -223,31 +248,45 @@ st.markdown(
        AUDIO PLAYER
        ===================================================== */
 
-    audio {
-        width: 100%;
+    [data-testid="stAudio"] {
+        background: #ffffff !important;
+        border: 1px solid #e5e7eb !important;
+        border-radius: 12px !important;
+        padding: 0.4rem !important;
     }
 
 
     /* =====================================================
-       BUTTON ANALISIS
+       TOMBOL ANALISIS
        ===================================================== */
 
     .stButton > button {
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        border: 1px solid #000000 !important;
-        border-radius: 8px !important;
+        background: #111827 !important;
+        color: #ffffff !important;
+        border: none !important;
+        border-radius: 10px !important;
+        height: 3rem !important;
+        font-size: 0.95rem !important;
         font-weight: 600 !important;
+        transition: all 0.2s ease;
     }
 
     .stButton > button:hover {
-        background-color: #f2f2f2 !important;
-        color: #000000 !important;
-        border: 1px solid #000000 !important;
+        background: #374151 !important;
+        color: #ffffff !important;
     }
 
     .stButton > button p {
-        color: #000000 !important;
+        color: #ffffff !important;
+    }
+
+
+    /* =====================================================
+       SUBHEADER
+       ===================================================== */
+
+    [data-testid="stSubheader"] {
+        color: #111827 !important;
     }
 
 
@@ -256,30 +295,31 @@ st.markdown(
        ===================================================== */
 
     .feedback-card {
-        padding: 1rem 1.1rem;
-        border-radius: 10px;
-        background-color: #ffffff !important;
-        color: #000000 !important;
-        border: 1px solid #cccccc;
-        line-height: 1.6;
-        margin-top: 0.5rem;
+        background: #ffffff;
+        padding: 1.2rem 1.3rem;
+        border-radius: 14px;
+        border: 1px solid #e5e7eb;
+        border-left: 4px solid #7c3aed;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+        color: #111827 !important;
+        line-height: 1.7;
     }
 
     .feedback-card * {
-        color: #000000 !important;
+        color: #111827 !important;
     }
 
 
     /* =====================================================
-       CAPTION
+       CAPTION / FOOTER
        ===================================================== */
 
     [data-testid="stCaptionContainer"] {
-        color: #000000 !important;
+        color: #6b7280 !important;
     }
 
-    [data-testid="stCaptionContainer"] * {
-        color: #000000 !important;
+    [data-testid="stCaptionContainer"] p {
+        color: #6b7280 !important;
     }
 
 
@@ -288,38 +328,17 @@ st.markdown(
        ===================================================== */
 
     hr {
-        border-color: #dddddd !important;
+        border-color: #e5e7eb !important;
     }
 
 
     /* =====================================================
-       SPINNER
+       WARNING / ERROR
        ===================================================== */
 
-    [data-testid="stSpinner"] {
-        color: #000000 !important;
-    }
-
-    [data-testid="stSpinner"] * {
-        color: #000000 !important;
-    }
-
-
-    /* =====================================================
-       SCROLLBAR
-       ===================================================== */
-
-    ::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: #ffffff;
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background: #cccccc;
-        border-radius: 5px;
+    [data-testid="stAlert"] p,
+    [data-testid="stAlert"] span {
+        color: #374151 !important;
     }
 
     </style>
@@ -481,7 +500,7 @@ def load_model(
 # ============================================================
 
 class SilentAudioError(Exception):
-    """Audio terlalu hening atau tidak cukup aktif."""
+    """Dilempar ketika audio terlalu hening/tidak cukup aktif."""
 
 
 def decode_audio(
@@ -798,7 +817,7 @@ def load_feedback() -> dict[int, list[str]]:
             "`label` dan `error_explanation`."
         )
 
-    feedback = {
+    feedback: dict[int, list[str]] = {
         0: [],
         1: []
     }
@@ -917,7 +936,7 @@ def generate_feedback(
 
 
 # ============================================================
-# PREDICTION
+# INFERENCE
 # ============================================================
 
 def predict(
@@ -958,8 +977,7 @@ def predict(
 
     label = (
         0
-        if probability_correct
-        >= MIN_BENAR
+        if probability_correct >= MIN_BENAR
         else 1
     )
 
@@ -1011,11 +1029,9 @@ def run_analysis(
             "Menyusun umpan balik..."
         ):
 
-            feedback = (
-                generate_feedback(
-                    status,
-                    base_feedback,
-                )
+            feedback = generate_feedback(
+                status,
+                base_feedback,
             )
 
         st.subheader(
@@ -1045,13 +1061,17 @@ def run_analysis(
 
 
 # ============================================================
-# HEADER
+# APP HEADER
 # ============================================================
 
 st.markdown(
     """
     <div class="hero">
         <h1>Ghunnah</h1>
+        <p>
+            Analisis bacaan ghunnah menggunakan model CNN
+            dengan umpan balik yang sederhana dan mudah dipahami.
+        </p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -1059,7 +1079,7 @@ st.markdown(
 
 
 # ============================================================
-# INSTRUCTION
+# INFORMASI
 # ============================================================
 
 st.info(
@@ -1100,7 +1120,7 @@ except Exception as error:
 
 
 # ============================================================
-# UPLOAD
+# UPLOAD AUDIO
 # ============================================================
 
 uploaded = st.file_uploader(
@@ -1113,22 +1133,26 @@ uploaded = st.file_uploader(
         "ogg",
         "flac",
     ],
+    help=(
+        "Format yang didukung: "
+        "WAV, MP3, M4A, MP4, OGG, dan FLAC."
+    ),
 )
 
 
 # ============================================================
-# PROCESS AUDIO
+# JIKA AUDIO SUDAH DIUPLOAD
 # ============================================================
 
 if uploaded is not None:
 
-    audio_bytes = (
-        uploaded.getvalue()
-    )
+    audio_bytes = uploaded.getvalue()
 
     st.audio(
         audio_bytes
     )
+
+    st.write("")
 
     if st.button(
         "Analisis File Audio",
