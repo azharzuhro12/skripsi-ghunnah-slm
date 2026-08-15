@@ -455,11 +455,12 @@ def run_analysis(
     filename: str,
 ) -> None:
     try:
-        label, status = predict(
-            model,
-            audio_bytes,
-            filename,
-        )
+        with st.spinner("CNN sedang menganalisis bacaan ghunnah..."):
+            label, status = predict(
+                model,
+                audio_bytes,
+                filename,
+            )
 
         options = feedbacks.get(label) or [
             (
@@ -471,7 +472,7 @@ def run_analysis(
 
         base_feedback = random.choice(options)
 
-        with st.spinner("Menyusun umpan balik..."):
+        with st.spinner("SLM sedang menyusun umpan balik..."):
             feedback = generate_feedback(
                 status,
                 base_feedback,
