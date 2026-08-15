@@ -39,11 +39,18 @@ MIN_ACTIVE_RATIO = 0.025
 
 QWEN_ID = "Qwen/Qwen2.5-1.5B-Instruct"
 
-MODEL_FILES = [APP_DIR / "model/best_cnn.keras"]
+MODEL_FILES = [
+    APP_DIR / "model/best_cnn.keras"
+]
 
-METADATA_FILES = [APP_DIR / "data/metadata.csv",]
+METADATA_FILES = [
+    APP_DIR / "data/metadata.csv",
+]
 
+
+# ============================================================
 # UI DASAR
+# ============================================================
 st.set_page_config(
     page_title="Ghunnah",
     layout="centered",
@@ -52,16 +59,28 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+
+        /* ====================================================
+           BACKGROUND UTAMA
+           ==================================================== */
         .stApp {
-            background: #f8fafc;
+            background: #eff6ff;
         }
 
+        /* ====================================================
+           HERO / HEADER
+           ==================================================== */
         .hero {
             padding: 1.6rem;
             border-radius: 22px;
-            background: linear-gradient(135deg, #312e81, #6d28d9, #0284c7);
+            background: linear-gradient(
+                135deg,
+                #2563eb,
+                #38bdf8
+            );
             color: white;
             margin-bottom: 1.25rem;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.15);
         }
 
         .hero h1 {
@@ -73,13 +92,15 @@ st.markdown(
             opacity: 0.95;
         }
 
-
+        /* ====================================================
+           FEEDBACK CARD
+           ==================================================== */
         .feedback-card {
             padding: 1rem 1.1rem;
             border-radius: 16px;
             background: white;
-            border: 1px solid #e2e8f0;
-            border-left: 5px solid #7c3aed;
+            border: 1px solid #bfdbfe;
+            border-left: 5px solid #2563eb;
             line-height: 1.6;
         }
 
@@ -88,7 +109,10 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+# ============================================================
 # SECRET
+# ============================================================
 def get_secret(name: str, default: str = "") -> str:
     try:
         return str(st.secrets[name]).strip()
@@ -99,7 +123,10 @@ def get_secret(name: str, default: str = "") -> str:
 HF_TOKEN = get_secret("HF_TOKEN")
 HF_PROVIDER = get_secret("HF_PROVIDER", "auto") or "auto"
 
+
+# ============================================================
 # MODEL CNN
+# ============================================================
 def build_model() -> tf.keras.Model:
     inputs = tf.keras.Input(
         shape=INPUT_SHAPE,
@@ -114,6 +141,7 @@ def build_model() -> tf.keras.Model:
             kernel_size=3,
             padding="same",
         )(x)
+
         x = tf.keras.layers.BatchNormalization()(x)
         x = tf.keras.layers.ReLU()(x)
         x = tf.keras.layers.MaxPooling2D((2, 1))(x)
@@ -121,7 +149,12 @@ def build_model() -> tf.keras.Model:
     x = tf.keras.layers.SpatialDropout2D(0.15)(x)
     x = tf.keras.layers.GlobalAveragePooling2D()(x)
     x = tf.keras.layers.Dropout(DROPOUT)(x)
-    x = tf.keras.layers.Dense(32, activation="relu")(x)
+
+    x = tf.keras.layers.Dense(
+        32,
+        activation="relu"
+    )(x)
+
     x = tf.keras.layers.Dropout(DROPOUT / 2)(x)
 
     outputs = tf.keras.layers.Dense(
@@ -139,7 +172,11 @@ def build_model() -> tf.keras.Model:
 
 def find_model_path() -> Path | None:
     return next(
-        (path for path in MODEL_FILES if path.exists()),
+        (
+            path
+            for path in MODEL_FILES
+            if path.exists()
+        ),
         None,
     )
 
@@ -153,11 +190,17 @@ def load_model(path_text: str) -> tf.keras.Model:
             path,
             compile=False,
         )
+
     except Exception:
         model = build_model()
         model.load_weights(path)
 
-    expected = (None, N_MELS, MAX_FRAMES, 1)
+    expected = (
+        None,
+        N_MELS,
+        MAX_FRAMES,
+        1,
+    )
 
     if tuple(model.input_shape) != expected:
         raise ValueError(
@@ -168,31 +211,45 @@ def load_model(path_text: str) -> tf.keras.Model:
     return model
 
 
+# ============================================================
 # AUDIO
+# ============================================================
 class SilentAudioError(Exception):
     """Dilempar ketika audio terlalu hening/tidak cukup aktif."""
 
 
-def decode_audio(audio_bytes: bytes, filename: str) -> np.ndarray:
-    suffix = Path(filename).suffix.lower() or ".audio"
+def decode_audio(
+    audio_bytes: bytes,
+    filename: str
+) -> np.ndarray:
+
+    suffix = (
+        Path(filename).suffix.lower()
+        or ".audio"
+    )
 
     with tempfile.NamedTemporaryFile(
         suffix=suffix,
         delete=False,
     ) as temp:
+
         temp.write(audio_bytes)
         temp_path = Path(temp.name)
 
     try:
+
         try:
             waveform, _ = librosa.load(
                 temp_path,
                 sr=SR,
                 mono=True,
             )
+
         except Exception:
+
             segment = (
-                AudioSegment.from_file(temp_path)
+                AudioSegment
+                .from_file(temp_path)
                 .set_channels(1)
                 .set_frame_rate(SR)
             )
@@ -202,28 +259,70 @@ def decode_audio(audio_bytes: bytes, filename: str) -> np.ndarray:
                 dtype=np.float32,
             )
 
-            scale = float(1 << (8 * segment.sample_width - 1))
-            waveform = samples / max(scale, 1.0)
+            scale = float(
+                1 << (
+                    8 * segment.sample_width - 1
+                )
+            )
 
-        return np.asarray(waveform, dtype=np.float32)
+            waveform = samples / max(
+                scale,
+                1.0
+            )
+
+        return np.asarray(
+            waveform,
+            dtype=np.float32
+        )
 
     finally:
-        temp_path.unlink(missing_ok=True)
+        temp_path.unlink(
+            missing_ok=True
+        )
 
 
-def validate_audio(waveform: np.ndarray) -> None:
+def validate_audio(
+    waveform: np.ndarray
+) -> None:
+
     waveform = np.nan_to_num(
-        np.asarray(waveform, dtype=np.float32)
+        np.asarray(
+            waveform,
+            dtype=np.float32
+        )
     )
 
     if waveform.size == 0:
         raise SilentAudioError()
 
-    peak = float(np.max(np.abs(waveform)))
-    rms = float(np.sqrt(np.mean(waveform**2) + 1e-12))
-    rms_dbfs = 20 * np.log10(max(rms, 1e-12))
+    peak = float(
+        np.max(
+            np.abs(waveform)
+        )
+    )
 
-    if peak < SILENCE_PEAK or rms_dbfs < SILENCE_RMS_DBFS:
+    rms = float(
+        np.sqrt(
+            np.mean(
+                waveform ** 2
+            ) + 1e-12
+        )
+    )
+
+    rms_dbfs = (
+        20
+        * np.log10(
+            max(
+                rms,
+                1e-12
+            )
+        )
+    )
+
+    if (
+        peak < SILENCE_PEAK
+        or rms_dbfs < SILENCE_RMS_DBFS
+    ):
         raise SilentAudioError()
 
     frame_rms = librosa.feature.rms(
@@ -232,16 +331,39 @@ def validate_audio(waveform: np.ndarray) -> None:
         hop_length=512,
     )[0]
 
-    frame_dbfs = 20 * np.log10(
-        np.maximum(frame_rms, 1e-12)
+    frame_dbfs = (
+        20
+        * np.log10(
+            np.maximum(
+                frame_rms,
+                1e-12
+            )
+        )
     )
 
-    active = frame_dbfs >= ACTIVE_DBFS
-    active_frames = int(active.sum())
-    total_frames = max(len(active), 1)
+    active = (
+        frame_dbfs >= ACTIVE_DBFS
+    )
 
-    active_sec = active_frames * 512 / SR
-    active_ratio = active_frames / total_frames
+    active_frames = int(
+        active.sum()
+    )
+
+    total_frames = max(
+        len(active),
+        1
+    )
+
+    active_sec = (
+        active_frames
+        * 512
+        / SR
+    )
+
+    active_ratio = (
+        active_frames
+        / total_frames
+    )
 
     if (
         active_sec < MIN_ACTIVE_SEC
@@ -249,16 +371,26 @@ def validate_audio(waveform: np.ndarray) -> None:
     ):
         raise SilentAudioError()
 
-    peak_to_rms = peak / max(rms, 1e-12)
+    peak_to_rms = (
+        peak
+        / max(
+            rms,
+            1e-12
+        )
+    )
 
-    if peak_to_rms > 35 and active_sec < 1.0:
+    if (
+        peak_to_rms > 35
+        and active_sec < 1.0
+    ):
         raise SilentAudioError()
 
 
 def preprocess_audio(
     audio_bytes: bytes,
-    filename: str,
+    filename: str
 ) -> np.ndarray:
+
     waveform = decode_audio(
         audio_bytes,
         filename,
@@ -294,49 +426,92 @@ def preprocess_audio(
     )
 
     if logmel.shape[1] > MAX_FRAMES:
-        logmel = logmel[:, :MAX_FRAMES]
+
+        logmel = logmel[
+            :,
+            :MAX_FRAMES
+        ]
 
     elif logmel.shape[1] < MAX_FRAMES:
-        pad_width = MAX_FRAMES - logmel.shape[1]
+
+        pad_width = (
+            MAX_FRAMES
+            - logmel.shape[1]
+        )
 
         logmel = np.pad(
             logmel,
-            ((0, 0), (0, pad_width)),
+            (
+                (0, 0),
+                (0, pad_width)
+            ),
             mode="constant",
-            constant_values=float(logmel.min()),
+            constant_values=float(
+                logmel.min()
+            ),
         )
 
-    return logmel[..., np.newaxis].astype(np.float32)
+    return (
+        logmel[..., np.newaxis]
+        .astype(np.float32)
+    )
 
+
+# ============================================================
 # FEEDBACK
+# ============================================================
 @st.cache_data(show_spinner=False)
 def load_feedback() -> dict[int, list[str]]:
+
     path = next(
-        (p for p in METADATA_FILES if p.exists()),
+        (
+            p
+            for p in METADATA_FILES
+            if p.exists()
+        ),
         None,
     )
 
     if path is None:
         return {
-            0: ["Ghunnah sudah terdengar jelas."],
-            1: ["Ghunnah perlu diperbaiki agar sesuai kaidah tajwid."],
+            0: [
+                "Ghunnah sudah terdengar jelas."
+            ],
+            1: [
+                "Ghunnah perlu diperbaiki agar sesuai kaidah tajwid."
+            ],
         }
 
     df = pd.read_csv(path)
-    required = {"label", "error_explanation"}
 
-    if not required.issubset(df.columns):
+    required = {
+        "label",
+        "error_explanation"
+    }
+
+    if not required.issubset(
+        df.columns
+    ):
         raise ValueError(
             "Metadata harus memiliki kolom "
             "`label` dan `error_explanation`."
         )
 
-    feedback: dict[int, list[str]] = {0: [], 1: []}
+    feedback: dict[
+        int,
+        list[str]
+    ] = {
+        0: [],
+        1: []
+    }
 
     for label in (0, 1):
+
         feedback[label] = (
             df.loc[
-                df["label"].astype(int) == label,
+                df["label"]
+                .astype(int)
+                == label,
                 "error_explanation",
             ]
             .dropna()
@@ -348,25 +523,42 @@ def load_feedback() -> dict[int, list[str]]:
     return feedback
 
 
-def one_sentence(text: str) -> str:
-    text = " ".join(str(text).split()).strip()
+def one_sentence(
+    text: str
+) -> str:
+
+    text = (
+        " ".join(
+            str(text).split()
+        )
+        .strip()
+    )
 
     if not text:
         return ""
 
     for symbol in ".!?":
-        index = text.find(symbol)
+
+        index = text.find(
+            symbol
+        )
 
         if index >= 0:
-            return text[: index + 1]
+            return (
+                text[:index + 1]
+            )
 
-    return text.rstrip(".!?") + "."
+    return (
+        text.rstrip(".!?")
+        + "."
+    )
 
 
 def generate_feedback(
     status: str,
-    base_feedback: str,
+    base_feedback: str
 ) -> str:
+
     if not HF_TOKEN:
         return base_feedback
 
@@ -379,6 +571,7 @@ def generate_feedback(
     )
 
     try:
+
         client = InferenceClient(
             provider=HF_PROVIDER,
             api_key=HF_TOKEN,
@@ -405,22 +598,30 @@ def generate_feedback(
         )
 
         generated = (
-            result.choices[0].message.content
+            result.choices[0]
+            .message.content
             if result.choices
             else ""
         )
 
-        return one_sentence(generated) or base_feedback
+        return (
+            one_sentence(generated)
+            or base_feedback
+        )
 
     except Exception:
         return base_feedback
 
+
+# ============================================================
 # INFERENCE
+# ============================================================
 def predict(
     model: tf.keras.Model,
     audio_bytes: bytes,
-    filename: str,
+    filename: str
 ) -> tuple[int, str]:
+
     x = preprocess_audio(
         audio_bytes,
         filename,
@@ -428,7 +629,10 @@ def predict(
 
     probability_wrong = float(
         model(
-            np.expand_dims(x, axis=0),
+            np.expand_dims(
+                x,
+                axis=0
+            ),
             training=False,
         )
         .numpy()
@@ -436,15 +640,30 @@ def predict(
     )
 
     probability_wrong = float(
-        np.clip(probability_wrong, 0.0, 1.0)
+        np.clip(
+            probability_wrong,
+            0.0,
+            1.0
+        )
     )
-    probability_correct = 1.0 - probability_wrong
 
-    label = 0 if probability_correct >= MIN_BENAR else 1
-    status = "BENAR" if label == 0 else "SALAH"
+    probability_correct = (
+        1.0
+        - probability_wrong
+    )
 
-    # Probability tetap digunakan secara internal untuk menentukan kelas,
-    # tetapi tidak ditampilkan kepada pengguna.
+    label = (
+        0
+        if probability_correct >= MIN_BENAR
+        else 1
+    )
+
+    status = (
+        "BENAR"
+        if label == 0
+        else "SALAH"
+    )
+
     return label, status
 
 
@@ -454,30 +673,44 @@ def run_analysis(
     audio_bytes: bytes,
     filename: str,
 ) -> None:
+
     try:
+
         label, status = predict(
             model,
             audio_bytes,
             filename,
         )
 
-        options = feedbacks.get(label) or [
-            (
-                "Ghunnah sudah terdengar jelas."
-                if label == 0
-                else "Ghunnah perlu diperbaiki agar sesuai kaidah tajwid."
-            )
-        ]
+        options = (
+            feedbacks.get(label)
+            or [
+                (
+                    "Ghunnah sudah terdengar jelas."
+                    if label == 0
+                    else
+                    "Ghunnah perlu diperbaiki agar sesuai kaidah tajwid."
+                )
+            ]
+        )
 
-        base_feedback = random.choice(options)
+        base_feedback = random.choice(
+            options
+        )
 
-        with st.spinner("Menyusun umpan balik..."):
+        with st.spinner(
+            "Menyusun umpan balik..."
+        ):
+
             feedback = generate_feedback(
                 status,
                 base_feedback,
             )
 
-        st.subheader("Umpan Balik")
+        st.subheader(
+            "Umpan Balik"
+        )
+
         st.markdown(
             f"""
             <div class="feedback-card">
@@ -488,15 +721,21 @@ def run_analysis(
         )
 
     except SilentAudioError:
-        st.warning("Suara tidak terdengar atau terlalu pelan.")
+
+        st.warning(
+            "Suara tidak terdengar atau terlalu pelan."
+        )
 
     except Exception as error:
+
         st.error(
             f"Audio tidak dapat dianalisis. Detail: {error}"
         )
 
 
+# ============================================================
 # APP
+# ============================================================
 st.markdown(
     """
     <div class="hero">
@@ -507,36 +746,77 @@ st.markdown(
 )
 
 st.info(
-    "Sialahkan Upload atau Masukkan rekaman bacaan Surah Maryam ayat 4, 5, 7, atau 8 "
+    "Silahkan Upload atau Masukkan rekaman bacaan "
+    "Surah Maryam ayat 4, 5, 7, atau 8"
 )
 
+
+# ============================================================
+# LOAD MODEL
+# ============================================================
 model_path = find_model_path()
 
 if model_path is None:
-    st.error("Model CNN belum ditemukan.")
+    st.error(
+        "Model CNN belum ditemukan."
+    )
     st.stop()
 
+
 try:
-    cnn_model = load_model(str(model_path))
+
+    cnn_model = load_model(
+        str(model_path)
+    )
+
     feedback_data = load_feedback()
 
 except Exception as error:
-    st.error(str(error))
+
+    st.error(
+        str(error)
+    )
+
     st.stop()
 
+
+# ============================================================
+# TAB
+# ============================================================
 upload_tab, record_tab = st.tabs(
-    ["Upload Audio", " Rekam Suara"]
+    [
+        "Upload Audio",
+        "Rekam Suara"
+    ]
 )
 
+
+# ============================================================
+# UPLOAD AUDIO
+# ============================================================
 with upload_tab:
+
     uploaded = st.file_uploader(
         "Pilih file audio",
-        type=["wav", "mp3", "m4a", "mp4", "ogg", "flac"],
+        type=[
+            "wav",
+            "mp3",
+            "m4a",
+            "mp4",
+            "ogg",
+            "flac"
+        ],
     )
 
     if uploaded is not None:
-        audio_bytes = uploaded.getvalue()
-        st.audio(audio_bytes)
+
+        audio_bytes = (
+            uploaded.getvalue()
+        )
+
+        st.audio(
+            audio_bytes
+        )
 
         if st.button(
             "Analisis File Audio",
@@ -544,6 +824,7 @@ with upload_tab:
             use_container_width=True,
             key="analyze_upload",
         ):
+
             run_analysis(
                 cnn_model,
                 feedback_data,
@@ -551,14 +832,25 @@ with upload_tab:
                 uploaded.name,
             )
 
+
+# ============================================================
+# REKAM SUARA
+# ============================================================
 with record_tab:
+
     recorded = st.audio_input(
         "Rekam bacaan ghunnah"
     )
 
     if recorded is not None:
-        audio_bytes = recorded.getvalue()
-        st.audio(audio_bytes)
+
+        audio_bytes = (
+            recorded.getvalue()
+        )
+
+        st.audio(
+            audio_bytes
+        )
 
         if st.button(
             "Analisis Rekaman",
@@ -566,6 +858,7 @@ with record_tab:
             use_container_width=True,
             key="analyze_recording",
         ):
+
             run_analysis(
                 cnn_model,
                 feedback_data,
@@ -577,8 +870,14 @@ with record_tab:
                 ),
             )
 
+
+# ============================================================
+# FOOTER
+# ============================================================
 st.divider()
+
 st.caption(
     "CNN menentukan hasil klasifikasi bacaan. "
-    "Qwen hanya menyusun ulang umpan balik dan tidak mengubah keputusan CNN."
+    "Qwen hanya menyusun ulang umpan balik dan "
+    "tidak mengubah keputusan CNN."
 )
