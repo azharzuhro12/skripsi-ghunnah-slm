@@ -88,6 +88,7 @@ Keputusan `BENAR`/`SALAH` sepenuhnya berasal dari CNN. SLM tidak menerima audio 
 ```
 .
 ├── app.py                          # Aplikasi Streamlit: inference + umpan balik
+├── LICENSE                         # Lisensi MIT
 ├── requirements.txt                # Dependensi Python
 ├── packages.txt                    # Dependensi sistem (ffmpeg)
 ├── secrets.example.toml            # Contoh konfigurasi token Hugging Face
@@ -102,6 +103,7 @@ Keputusan `BENAR`/`SALAH` sepenuhnya berasal dari CNN. SLM tidak menerima audio 
 | Berkas | Keterangan |
 | --- | --- |
 | `app.py` | Implementasi alur inferensi asisten penilaian pada antarmuka Streamlit. |
+| `LICENSE` | Lisensi MIT untuk proyek ini. |
 | `model/best_cnn.keras` | Model CNN terbaik hasil training (25.857 parameter). |
 | `data/metadata.csv` | Metadata rekaman: `filename`, `label`, `label_name`, `error_type`, `error_explanation`. |
 | `notebook/skripsi-ghunnah-cnn-slm.ipynb` | Seluruh eksperimen: load data, split, training, evaluasi CNN, integrasi SLM, dan BERTScore. |
@@ -523,4 +525,6 @@ Jika Anda menggunakan kode atau hasil penelitian ini, silakan sitasi skripsi ber
 
 ## Lisensi
 
-Repositori ini belum menyertakan berkas lisensi. Tambahkan `LICENSE` (misalnya MIT) sebelum mempublikasikan atau mendistribusikan ulang proyek ini.
+Proyek ini dilisensikan di bawah **MIT License**. Lihat berkas [LICENSE](LICENSE) untuk teks lengkap.
+
+Copyright (c) 2026 Azhar Zuhro.
